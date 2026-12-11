@@ -12,15 +12,7 @@
       "essential": true,
       "portMappings": [
         { "containerPort": 8080, "hostPort": 8080, "protocol": "tcp" }
-      ],
-      "logConfiguration": {
-        "logDriver": "awslogs",
-        "options": {
-          "awslogs-group": "/ecs/biit-app",
-          "awslogs-region": "ap-southeast-2",
-          "awslogs-stream-prefix": "ecs"
-        }
-      }
+      ]
     }
   ]
 }
