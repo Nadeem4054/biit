@@ -30,7 +30,7 @@ jobs:
       - id: taskdef
         uses: aws-actions/amazon-ecs-render-task-definition@v1
         with:
-          task-definition: ecs-task.json
+          task-definition: task-definition.json
           container-name: node-web-app
           image: ${{ steps.build.outputs.image }}
 
