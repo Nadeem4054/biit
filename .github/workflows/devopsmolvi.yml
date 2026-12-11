@@ -1,39 +1,36 @@
-name: Build and Deploy NodeJS App on AWS
+
+name: Build and Push Image to ECR
+
 on:
   push:
     branches:
-    - main
-  
+      - main
+
 jobs:
   Build-App:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v5    
+      - uses: actions/checkout@v4
 
-      - name: Build the Docker Image
-        run: |
-         docker build . --tag 550670296225.dkr.ecr.ap-southeast-2.amazonaws.com/pseb-images:latest
-         
+      # 1. Configure AWS Credentials
       - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@v2
+        uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: ap-southeast-2 
+          aws-secret-access-key: ${{ secrets.PAASWORD }}
+          aws-region: ${{ vars.AWS_REGION }}
 
-      - name: Login to Amazon Elastic Container Registry
-        id: login-ecr
-        uses: aws-actions/amazon-ecr-login@v1
+      # 2. Login to ECR
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
 
-      - name: Push the Image to AWS ECR
+      # 3. Build Docker Image
+      - name: Build Docker Image
         run: |
-            docker push 550670296225.dkr.ecr.ap-southeast-2.amazonaws.com/pseb-images:latest
+          docker build -t 868335352827.dkr.ecr.ap-southeast-2.amazonaws.com/biit-app:latest .
 
-      - name: Revisions on ECS with Updated Docker Images
-        uses: aws-actions/amazon-ecs-deploy-task-definition@v1
-        with:
-          task-definition: ecs-task.json
-          service: node-app-srv-1
-          cluster: node-app-dev
-          wait-for-service-stability: true        
+      # 4. Push Image to ECR
+      - name: Push Image to ECR
+        run: |
+          docker push 868335352827.dkr.ecr.ap-southeast-2.amazonaws.com/biit-app:latest
